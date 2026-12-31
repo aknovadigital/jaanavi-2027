@@ -3,7 +3,7 @@
 const $ = s => document.querySelector(s), R = (a, b) => a + Math.random() * (b - a);
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const wait = ms => new Promise(r => setTimeout(r, calm ? ms * .5 : ms));
-const HOPES = ['For peace.', 'For good health.', 'For lots of reasons to smile.'];
+const HOPES = ['For peace.', 'For laughter.', 'For the things you’ve been quietly wishing for.'];
 const K = .1, MAX = 14;               // K: eye height above the water, MAX: diyas on the river
 let W, H, t = 0, dawn = 0, dawnTo = 0, hz = .5, hzTo = .5; // hz: horizon, as a share of the height from the bottom
 const diyas = [], rings = [];
@@ -188,7 +188,7 @@ async function place(X, Z) {
 async function ending() {
   await wait(3600); hope.classList.add('away'); await wait(1100); hope.textContent = '';
   yr = { t: 0 }; for (let i = 0; i < 8; i++) setTimeout(() => float(R(-.9, .9) * Math.min(1, W / H), R(.75, 1.5), true), i * 420); // other lights come down the river
-  await wait(5600); yr.out = yr.t; dawnTo = 1; hzTo = innerHeight < 500 ? .2 : .3; document.body.classList.add('dawn'); await wait(3800);
+  await wait(5600); yr.out = yr.t; dawnTo = 1; hzTo = innerHeight < 640 ? .2 : .25; document.body.classList.add('dawn'); await wait(3800);
   const L = $('#letter'); L.hidden = false; L.focus({ preventScroll: true }); void L.offsetWidth;
   for (const el of L.children) { el.classList.add('in'); await wait(1700); }
   free = true;

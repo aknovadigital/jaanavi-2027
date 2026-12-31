@@ -33,5 +33,6 @@ h1{font-size:clamp(3.4rem,17vw,6.5rem);font-weight:500;line-height:1;letter-spac
 .letter p{text-wrap:pretty}
 .letter h2{font-size:clamp(1.900rem,8.800vw,3rem);font-weight:600;line-height:1.080;letter-spacing:-.015em;text-wrap:balance}
 .letter .sign{font-size:1.600em;font-style:italic;line-height:1.200;color:#ffe2a6}
+@media (max-height:640px) and (min-height:501px){.letter{top:58px;gap:8px;font-size:1.125rem;line-height:1.36}.letter h2{font-size:1.700rem}}
 @media (max-height:500px){.letter{top:16px;width:min(100% - 140px,44rem);font-size:1.050rem;gap:6px}.letter h2{font-size:1.600rem}.foot{bottom:12px}.foot p{display:none}h1{font-size:3rem}}
 @media (prefers-reduced-motion:reduce){#hello>*,.foot{animation-duration:.01s;animation-delay:0s}.words,.letter>*{transition-duration:.3s;filter:none}}
