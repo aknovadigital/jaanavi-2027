@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s), R = (a, b) => a + Math.random() * (b - a);
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-const wait = ms => new Promise(r => setTimeout(r, calm ? ms * .5 : ms));
+const waits = [], wait = ms => new Promise(r => waits.push([calm ? ms * .5 : ms, r])); // counted in frames, so the story pauses when the page is hidden
 const HOPES = ['For peace.', 'For laughter.', 'For the things you’ve been quietly wishing for.'];
 const K = .1, MAX = 14;               // K: eye height above the water, MAX: diyas on the river
 let W, H, t = 0, dawn = 0, dawnTo = 0, hz = .5, hzTo = .5; // hz: horizon, as a share of the height from the bottom
@@ -102,9 +102,8 @@ function float(X, Z, quiet) { // set one down on the water
   const d = { X, Z, a: 0, p: R(0, 6.3), keep: !quiet && diyas.length < 3, v: R(.6, 1.2) }; diyas.push(d);
   if (!quiet) { rings.unshift({ X, Z, t: -.35 }); setTimeout(() => rings.unshift({ X, Z, t: -.1 }), 700); rings.length = Math.min(rings.length, 6); snd.bell(); }
 }
-const toWorld = (px, py) => { const d = Math.max(.07, py / H - (1 - hz)); return [(px - W / 2) / H * K / d, K / d]; };
 
-/* ---------- the journey: what the boat glides past ---------- */
+/* ---------- the journey: what the view glides past ---------- */
 let trip = 0, tripTo = 0, tripV = 0;
 const mix = (a, b) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * dawn)).join()})`;
 const glow = document.createElement('canvas'); glow.width = glow.height = 64;
@@ -156,16 +155,9 @@ function places() {
   c.globalAlpha = 1;
 }
 
-/* ---------- a paper boat that becomes a star ---------- */
-let boat = null, star = 0;
-function sail(dt) {
-  if (boat) {
-    boat.t += dt; const k = Math.min(1, boat.t / 6), e = k * k * (3 - 2 * k), d = .27 * Math.pow(.05, e), y = H * (1 - hz + d), w = H * .5 * d, x = W / 2 + Math.sin(boat.t * .8) * W * .05 * (1 - e);
-    c.save(); c.translate(x, y); c.rotate(Math.sin(boat.t * 1.6) * .05); c.globalAlpha = Math.min(1, boat.t * 1.5) * Math.min(1, (1 - k) * 8);
-    for (const fl of [-1, 1]) { c.save(); if (fl > 0) { c.scale(1, -.7); c.globalAlpha *= .22; } c.fillStyle = '#fff6e2'; c.beginPath(); c.moveTo(0, -w * .52); c.lineTo(w * .2, -w * .2); c.lineTo(-w * .2, -w * .2); c.fill(); c.fillStyle = '#e6d3b0'; c.beginPath(); c.moveTo(0, -w * .52); c.lineTo(w * .2, -w * .2); c.lineTo(w * .03, -w * .2); c.fill(); c.fillStyle = '#fffaf0'; c.beginPath(); c.moveTo(-w * .5, -w * .25); c.lineTo(w * .5, -w * .25); c.lineTo(w * .3, 0); c.lineTo(-w * .3, 0); c.fill(); c.fillStyle = '#dcc59d'; c.beginPath(); c.moveTo(w * .5, -w * .25); c.lineTo(w * .3, 0); c.lineTo(-w * .05, 0); c.fill(); c.restore(); }
-    c.restore(); spark(W / 2, H * (1 - hz), 8 + 34 * Math.max(0, k - .7), Math.max(0, k - .7) * 3.3);
-    if (k >= 1) { boat = null; star = .001; snd.bell(); }
-  }
+/* ---------- the first star of the year ---------- */
+let star = 0;
+function rising(dt) {
   if (star) { star = Math.min(1, star + dt / 3); const e = 1 - (1 - star) ** 3, x = W / 2, y = H * (1 - hz) + (H * .11 - H * (1 - hz)) * e, r = 26 + 4 * Math.sin(t * 2), a = 1 - dawn; spark(x, y, r, a); c.globalAlpha = a * .8; c.strokeStyle = '#fff3d0'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(x - r * .7, y); c.lineTo(x + r * .7, y); c.moveTo(x, y - r * .9); c.lineTo(x, y + r * .9); c.stroke(); c.globalAlpha = 1; }
 }
 
@@ -210,13 +202,13 @@ function drawClock(dt) {
 
 let last = 0, slow = 0, seen = 0; const ud = new Float32Array(MAX * 4), ur = new Float32Array(18);
 function frame(now) {
-  const raw = (now - last) / 1000 || 0, dt = Math.min(.1, raw); last = now; t += calm ? dt * .3 : dt;
+  const raw = (now - last) / 1000 || 0, dt = Math.min(.1, raw); last = now; for (let i = waits.length; i--;) if ((waits[i][0] -= dt * 1000) <= 0) waits.splice(i, 1)[0][1](); t += calm ? dt * .3 : dt;
   if (gl && seen++ > 20 && seen < 400 && raw < .5) { slow = slow * .92 + raw * .08; if (slow > .024 && q > .55) { q -= .2; slow = .016; scale(); } } // slower phones get a lighter picture
   const ease = calm ? 2 : .26; dawn += (dawnTo - dawn) * Math.min(1, dt * ease); hz += (hzTo - hz) * Math.min(1, dt * ease * 1.6);
   c.clearRect(0, 0, W, H); ud.fill(0); ur.fill(9);
   rings.forEach((r, i) => { r.t += dt; if (i < 6 && r.t >= 0) ur.set([r.X, r.Z, r.t], i * 3); });
   tripV += ((tripTo - trip) * .5 - tripV * 1.45) * dt; trip += tripV * dt;
-  places(); sail(dt); if (lights) drawLights(dt); if (clock) drawClock(dt);
+  places(); rising(dt); if (lights) drawLights(dt); if (clock) drawClock(dt);
   if (dawn > .6 && dawnTo && !calm) birds();
   diyas.map((d, i) => [d, i]).sort((a, b) => b[0].Z - a[0].Z).forEach(([d, i]) => {
     if (d.gone) { d.a -= dt * .5; if (d.a <= 0) { d.a = 0; d.dead = 1; } } else d.a = Math.min(1, d.a + dt * 1.3);
@@ -255,37 +247,39 @@ const snd = (() => {
     const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), l = ac.createOscillator(), lg = ac.createGain(); s.buffer = b; s.loop = true; f.type = 'lowpass'; f.frequency.value = 620; g.gain.value = .32; l.frequency.value = .13; lg.gain.value = 240; l.connect(lg).connect(f.frequency); l.start(); s.connect(f).connect(g).connect(out); s.start();
     [[146.83, .030], [220, .020], [293.66, .011]].forEach(([fr, vol], i) => { const o = ac.createOscillator(), a = ac.createGain(), m = ac.createOscillator(), mg = ac.createGain(); o.type = 'triangle'; o.frequency.value = fr; a.gain.value = vol; m.frequency.value = .07 + i * .03; mg.gain.value = vol * .6; m.connect(mg).connect(a.gain); m.start(); o.connect(a).connect(out); o.start(); });
   }
-  function set(v) { try { if (!ac) start(); ac.resume(); on = v; out.gain.setTargetAtTime(v ? 1 : 0, ac.currentTime, .6); } catch (e) { on = false; } btn.setAttribute('aria-pressed', on); }
-  btn.onclick = () => set(!on);
+  function set(v) { try { if (!ac) start(); ac.resume(); on = v; out.gain.setTargetAtTime(v ? 1 : 0, ac.currentTime, .6); } catch (e) { on = false; } btn.setAttribute('aria-pressed', on); if (on) $('#foot').classList.add('away'); }
+  let touched = false; btn.onclick = () => { touched = true; set(!on); };
   document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : on && ac.resume(); });
   return {
     puff() { if (!on) return; const T = ac.currentTime, b = ac.createBuffer(1, ac.sampleRate, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 3; const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; f.type = 'lowpass'; f.frequency.value = 420; g.gain.value = .22; s.connect(f).connect(g).connect(out); s.start(T); },
     chime() { if (!on) return; for (let i = 0; i < 4; i++) [[220, .12, 4], [440, .05, 3], [663, .03, 2]].forEach(([fr, v, l]) => { const T = ac.currentTime + i * 1.15, o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = fr; g.gain.setValueAtTime(0, T); g.gain.linearRampToValueAtTime(v, T + .015); g.gain.exponentialRampToValueAtTime(.0001, T + l); o.connect(g).connect(out); o.start(T); o.stop(T + l); }); },
-    wake() { if (btn.hidden) { btn.hidden = false; set(true); } },
+    wake() { if (!touched && (!ac || ac.state !== 'running')) set(true); },
     bell() { if (!on) return; const f = notes[n++ % 6], T = ac.currentTime + .3; [[1, .11, 4], [2.01, .045, 2.600], [2.98, .022, 1.500]].forEach(([k, v, l]) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f * k; g.gain.setValueAtTime(0, T); g.gain.linearRampToValueAtTime(v, T + .012); g.gain.exponentialRampToValueAtTime(.0001, T + l); o.connect(g).connect(out); o.start(T); o.stop(T + l); }); }
   };
 })();
 
 /* ---------- the story ---------- */
-let set = 0, free = false; const hope = $('#hope'), foot = $('#foot');
-const SPOTS = [[-.075, .19], [.085, .155], [.005, .27]];
-async function place(X, Z) {
-  if (set >= 3 && !free) return;
-  snd.wake(); float(X, Z); if (free) return;
-  const i = set++; tripTo = [2.050, 4.850, 5.150][i]; $('#hello').classList.add('away'); hope.classList.add('away'); if (i === 0) $('#tip').textContent = 'two more'; if (i === 1) $('#tip').textContent = 'one more'; if (i === 2) foot.classList.add('away');
-  await wait(i ? 700 : 900); if (set !== i + 1) return; hope.textContent = HOPES[i]; hope.classList.remove('away');
-  if (i === 2) ending();
+const hope = $('#hope'), foot = $('#foot');
+const SPOTS = [[-.075, .19], [.085, .155], [.005, .27]], STOPS = [2.05, 4.85, 5.15];
+async function story() { // three diyas, one after another
+  await document.fonts.ready; await wait(6200);
+  for (let i = 0; i < 3; i++) {
+    $('#hello').classList.add('away'); hope.classList.add('away'); if (i === 1) foot.classList.add('away');
+    const [x, d] = SPOTS[i]; float(x * K / d, K / d); tripTo = STOPS[i];
+    await wait(1000); hope.textContent = HOPES[i]; hope.classList.remove('away'); await wait(i < 2 ? 4800 : 0);
+  }
+  ending();
 }
-async function ending() { // a paper boat sails off and becomes a star
-  await wait(4600); hope.classList.add('away'); await wait(1000); hope.textContent = ''; boat = { t: 0 }; await new Promise(r => { const k = setInterval(() => { if (star > .9) { clearInterval(k); r(); } }, 120); });
+async function ending() { // a star rises, then the lights
+  await wait(4600); hope.classList.add('away'); await wait(1000); hope.textContent = ''; star = .001; snd.bell(); await wait(3400);
   for (let i = 0; i < 8; i++) setTimeout(() => float(R(-.22, .22) * Math.min(2, .6 + W / H), R(.75, 1.5), true), i * 380);
   await document.fonts.ready; rise(); await wait(2600); write('2027', 620); await wait(5600); write('Jaanavi', 760); await wait(5800); burst(); await wait(3800);
   dawnTo = 1; hzTo = H < 640 ? .2 : .25; document.body.classList.add('dawn'); await wait(4200);
-  await letter($('#letter')); free = true; await wait(3000); $('#more').classList.add('in');
+  await letter($('#letter')); await wait(3000); $('#more').classList.add('in');
 }
 async function letter(L) { L.hidden = false; L.focus({ preventScroll: true }); void L.offsetWidth; for (const el of L.children) { el.classList.add('in'); await wait(1700); } }
 $('#more').addEventListener('click', async e => { // night comes back, and midnight with it
-  e.stopPropagation(); const b = e.currentTarget; if (b.dataset.done) return; b.dataset.done = 1; b.classList.remove('in'); free = false; $('#letter').classList.add('out');
+  e.stopPropagation(); const b = e.currentTarget; if (b.dataset.done) return; b.dataset.done = 1; b.classList.remove('in'); $('#letter').classList.add('out');
   dawnTo = 0; hzTo = H < 640 ? .3 : .34; document.body.classList.remove('dawn'); diyas.forEach(d => d.gone = 1); await wait(4800); $('#letter').hidden = true;
   const far = H < 740 ? .08 : .13, Z = K / far, half = Math.min(.2, W / H * .4) * K / far; diyas.length = 0; for (const s of [-1, 1]) { float(s * half, Z, true); diyas.at(-1).keep = true; } snd.bell();
   clock = { t: 0 }; await wait(2000); diyas.forEach((d, i) => d.go = [(i ? 1 : -1) * .0195, Z]); await wait(3800); snd.chime(); await wait(2600); clock.out = clock.t; await wait(1500);
@@ -293,7 +287,6 @@ $('#more').addEventListener('click', async e => { // night comes back, and midni
   await wait(3500); $('#fin').classList.add('in');
 });
 $('#again').addEventListener('click', e => { e.stopPropagation(); location.reload(); });
-$('#float').addEventListener('click', e => { e.stopPropagation(); const [x, d] = SPOTS[set] || SPOTS[2]; place(x * K / d, K / d); });
-$('#scene').addEventListener('click', e => { if (e.target.closest('button')) return; if (e.clientY / H < 1 - hz + .035) return; place(...toWorld(e.clientX, Math.min(e.clientY, H * .93))); });
-size(); requestAnimationFrame(frame);
+for (const ev of ['pointerdown', 'click']) addEventListener(ev, e => { if (!e.target.closest('#sound')) snd.wake(); });
+size(); requestAnimationFrame(frame); story();
 })();
