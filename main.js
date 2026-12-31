@@ -284,8 +284,42 @@ $('#more').addEventListener('click', async e => { // night comes back, and midni
   const far = H < 740 ? .08 : .13, Z = K / far, half = Math.min(.2, W / H * .4) * K / far; diyas.length = 0; for (const s of [-1, 1]) { float(s * half, Z, true); diyas.at(-1).keep = true; } snd.bell();
   clock = { t: 0 }; await wait(2000); diyas.forEach((d, i) => d.go = [(i ? 1 : -1) * .0195, Z]); await wait(3800); snd.chime(); await wait(2600); clock.out = clock.t; await wait(1500);
   await letter($('#last'));
-  await wait(3500); $('#fin').classList.add('in');
+  await wait(9000); await memories(); await wait(1200); $('#fin').classList.add('in');
 });
+
+/* ---------- the photos: locked in memories.bin, opened only by the key after # in the private link ---------- */
+const photos = (async () => {
+  try {
+    let list = window.MEMORIES; const k = location.hash.slice(1);
+    if (!list) {
+      if (!/^[\w-]{22}$/.test(k)) return [];
+      const raw = Uint8Array.from(atob(k.replace(/-/g, '+').replace(/_/g, '/')), ch => ch.charCodeAt(0)), box = new Uint8Array(await (await fetch('memories.bin?v=1')).arrayBuffer());
+      const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+      list = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: box.slice(0, 12) }, key, box.slice(12))));
+    }
+    return await Promise.all(list.map(async (b, i) => { const im = new Image(); im.alt = `Photo ${i + 1} of ${list.length}`; im.src = 'data:image/jpeg;base64,' + b; await im.decode(); return im; }));
+  } catch (e) { return []; }
+})();
+const TILT = [-3, 2.5, -2, 3, -2.5, 1.5]; let prints = [], shown = -1, spread = false;
+function arrange() { // one big print at a time, then all of them together
+  const top = 66, low = H - (spread ? 128 : 34), h = Math.min(low - top - 14, (Math.min(W, 900) - 64) * 16 / 9), w = h * 9 / 16, n = prints.length;
+  const rows = W > H ? 1 : 2, cols = Math.ceil(n / rows), cw = Math.min((W - 24) / cols, 230), th = Math.min((low - top) / rows - 10, (cw - 10) * 16 / 9), tw = th * 9 / 16;
+  prints.forEach((p, i) => {
+    let x = W / 2, y = (top + low) / 2, s = 1, r = TILT[i], o = 1;
+    if (spread) { x += (i % cols - (cols - 1) / 2) * (tw + 10); y += ((i / cols | 0) - (rows - 1) / 2) * (th + 10); s = th / h; r *= .6; }
+    else if (i > shown) { y = H * 1.1; s = .35; r *= 5; o = 0; } else if (i < shown) { s = .94; r = TILT[i] * 2.2; o = i < shown - 2 ? 0 : 1; }
+    p.style.width = w + 'px'; p.style.height = h + 'px'; p.style.opacity = o; p.style.transform = `translate(${x - w / 2}px,${y - h / 2}px) rotate(${r}deg) scale(${s})`;
+  });
+}
+addEventListener('resize', () => prints.length && arrange());
+async function memories() {
+  const P = await Promise.race([photos, wait(8000).then(() => [])]); if (!P.length) return;
+  $('#last').classList.add('out'); await wait(1500); $('#last').hidden = true;
+  hope.textContent = 'Our memories.'; hope.classList.remove('away'); await wait(3000); hope.classList.add('away'); await wait(900); hope.textContent = '';
+  const A = $('#album'); prints = P.map(im => { const d = document.createElement('div'); d.className = 'print'; d.append(im); A.append(d); return d; }); A.hidden = false; arrange(); void A.offsetWidth;
+  for (shown = 0; shown < prints.length; shown++) { arrange(); snd.bell(); await wait(4600); }
+  spread = true; arrange(); await wait(1900);
+}
 $('#again').addEventListener('click', e => { e.stopPropagation(); location.reload(); });
 for (const ev of ['pointerdown', 'click']) addEventListener(ev, e => { if (!e.target.closest('#sound')) snd.wake(); });
 size(); requestAnimationFrame(frame); story();
