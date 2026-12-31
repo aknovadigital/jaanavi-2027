@@ -13,7 +13,8 @@ main{position:fixed;inset:0;height:100vh;height:100svh;touch-action:manipulation
 .words.away{opacity:0;filter:blur(8px)}
 h1{font-size:clamp(3.4rem,17vw,6.5rem);font-weight:500;line-height:1;letter-spacing:-.02em}
 #hello p{font-size:clamp(1.35rem,5.800vw,1.9rem);font-style:italic;margin-top:14px;color:#cfe0e2;text-wrap:balance}
-#hello>*{animation:come 2.2s ease both}#hello p{animation-delay:1s}
+#hello .stay{font-size:1.2rem;font-style:normal;font-weight:600;color:#ffd894;margin-top:12px}
+#hello>*{animation:come 2.2s ease both}#hello p{animation-delay:1s}#hello .stay{animation-delay:2.2s}
 .hope{font-size:clamp(2.2rem,10.500vw,4.200rem);font-style:italic;line-height:1.1;text-wrap:balance}
 @keyframes come{from{opacity:0;filter:blur(10px)}}
 
@@ -26,14 +27,10 @@ h1{font-size:clamp(3.4rem,17vw,6.5rem);font-weight:500;line-height:1;letter-spac
 .sound{position:fixed;z-index:3;top:max(14px,env(safe-area-inset-top));right:14px;width:46px;height:46px;display:grid;place-items:center;border:0;border-radius:50%;color:var(--cream);background:rgb(12 42 58/.6);cursor:pointer}
 .sound[aria-pressed=true] .off,.sound[aria-pressed=false] .on{display:none}
 
-.wish{position:absolute;left:50%;translate:-50% 0;top:max(11svh,64px);width:min(100% - 52px,26rem);display:grid;gap:14px;justify-items:center;text-align:center;animation:come 1.4s ease both;transition:opacity .8s;cursor:auto;text-shadow:0 0 18px #04101b}
-.wish.away{opacity:0;pointer-events:none}
-.wish h2{font-size:clamp(1.9rem,8.600vw,2.700rem);font-weight:600;line-height:1.100;letter-spacing:-.015em}
-.wish label{font-style:italic;color:#d6e5e6;text-wrap:balance}
-.wish input{width:100%;height:58px;padding:0 20px;border:0;border-radius:16px;background:#fff3dc;color:#2b1508;font:500 1.250rem Alegreya,Georgia,serif;text-align:center;box-shadow:0 14px 34px rgb(3 16 28/.6);user-select:text;-webkit-user-select:text}
-.wish input::placeholder{color:#7a5a41;opacity:1}
-.wish p{text-wrap:balance;font-size:1.050rem;color:#d3e2e4}
 .more{position:absolute;left:50%;translate:-50% 0;bottom:max(30px,env(safe-area-inset-bottom));opacity:0;visibility:hidden;transition:opacity 1.2s,visibility 1.2s,transform .2s}
+.fin{position:absolute;left:0;right:0;bottom:max(26px,env(safe-area-inset-bottom));display:grid;justify-items:center;gap:8px;opacity:0;visibility:hidden;transition:opacity 1.6s,visibility 1.6s}
+.fin.in{opacity:1;visibility:visible}
+.fin p{font-size:1.3rem;font-style:italic;line-height:1.2;color:#ffe2a6;text-shadow:0 0 12px #04101b}
 .more.in{opacity:1;visibility:visible}
 .letter.out{opacity:0;transition:opacity 1.4s;pointer-events:none}
 .letter{position:absolute;left:50%;translate:-50% 0;top:max(9svh,66px);width:min(100% - 52px,32rem);display:grid;gap:clamp(10px,1.900svh,18px);font-size:clamp(1.180rem,2.650svh,1.5rem);line-height:1.450;color:#fffaf0;text-shadow:0 1px 14px rgb(44 24 60/.55);outline:0}
@@ -46,5 +43,5 @@ h1{font-size:clamp(3.4rem,17vw,6.5rem);font-weight:500;line-height:1;letter-spac
 .last{top:max(16svh,92px);font-size:clamp(1.450rem,6.400vw,2rem);line-height:1.340;font-style:italic;text-align:center;gap:20px}
 .last p{text-wrap:balance}
 @media (max-height:640px) and (min-height:501px){.letter{top:58px;gap:8px;font-size:1.125rem;line-height:1.36}.letter h2{font-size:1.700rem}.last{top:94px;font-size:1.300rem}}
-@media (max-height:500px){.letter{top:16px;width:min(100% - 140px,44rem);font-size:1.050rem;gap:6px}.letter h2{font-size:1.600rem}.last{font-size:1.250rem}.wish{top:14px;gap:8px}.foot{bottom:12px}.foot p{display:none}h1{font-size:3rem}}
+@media (max-height:500px){.letter{top:16px;width:min(100% - 140px,44rem);font-size:1.050rem;gap:6px}.letter h2{font-size:1.600rem}.last{font-size:1.250rem}.foot{bottom:12px}.foot p{display:none}h1{font-size:3rem}}
 @media (prefers-reduced-motion:reduce){#hello>*,.foot{animation-duration:.01s;animation-delay:0s}.words,.letter>*{transition-duration:.3s;filter:none}}

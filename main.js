@@ -156,7 +156,7 @@ function places() {
   c.globalAlpha = 1;
 }
 
-/* ---------- her wish: a paper boat that becomes a star ---------- */
+/* ---------- a paper boat that becomes a star ---------- */
 let boat = null, star = 0;
 function sail(dt) {
   if (boat) {
@@ -276,26 +276,24 @@ async function place(X, Z) {
   await wait(i ? 700 : 900); if (set !== i + 1) return; hope.textContent = HOPES[i]; hope.classList.remove('away');
   if (i === 2) ending();
 }
-async function ending() { // her own wish
-  await wait(4600); hope.classList.add('away'); await wait(1000); hope.textContent = ''; $('#wish').hidden = false;
-}
-$('#wish').addEventListener('submit', async e => {
-  e.preventDefault(); const f = e.target; if (f.dataset.sent) return; f.dataset.sent = 1; $('#w').blur(); f.classList.add('away'); snd.bell();
-  await wait(700); f.hidden = true; boat = { t: 0 }; await new Promise(r => { const k = setInterval(() => { if (star > .9) { clearInterval(k); r(); } }, 120); });
+async function ending() { // a paper boat sails off and becomes a star
+  await wait(4600); hope.classList.add('away'); await wait(1000); hope.textContent = ''; boat = { t: 0 }; await new Promise(r => { const k = setInterval(() => { if (star > .9) { clearInterval(k); r(); } }, 120); });
   for (let i = 0; i < 8; i++) setTimeout(() => float(R(-.22, .22) * Math.min(2, .6 + W / H), R(.75, 1.5), true), i * 380);
   await document.fonts.ready; rise(); await wait(2600); write('2027', 620); await wait(5600); write('Jaanavi', 760); await wait(5800); burst(); await wait(3800);
   dawnTo = 1; hzTo = H < 640 ? .2 : .25; document.body.classList.add('dawn'); await wait(4200);
   await letter($('#letter')); free = true; await wait(3000); $('#more').classList.add('in');
-});
+}
 async function letter(L) { L.hidden = false; L.focus({ preventScroll: true }); void L.offsetWidth; for (const el of L.children) { el.classList.add('in'); await wait(1700); } }
 $('#more').addEventListener('click', async e => { // night comes back, and midnight with it
   e.stopPropagation(); const b = e.currentTarget; if (b.dataset.done) return; b.dataset.done = 1; b.classList.remove('in'); free = false; $('#letter').classList.add('out');
   dawnTo = 0; hzTo = H < 640 ? .3 : .34; document.body.classList.remove('dawn'); diyas.forEach(d => d.gone = 1); await wait(4800); $('#letter').hidden = true;
-  const Z = K / .19, half = Math.min(.2, W / H * .4) * K / .19; diyas.length = 0; for (const s of [-1, 1]) { float(s * half, Z, true); diyas.at(-1).keep = true; } snd.bell();
+  const far = H < 740 ? .08 : .13, Z = K / far, half = Math.min(.2, W / H * .4) * K / far; diyas.length = 0; for (const s of [-1, 1]) { float(s * half, Z, true); diyas.at(-1).keep = true; } snd.bell();
   clock = { t: 0 }; await wait(2000); diyas.forEach((d, i) => d.go = [(i ? 1 : -1) * .0195, Z]); await wait(3800); snd.chime(); await wait(2600); clock.out = clock.t; await wait(1500);
   await letter($('#last'));
+  await wait(3500); $('#fin').classList.add('in');
 });
+$('#again').addEventListener('click', e => { e.stopPropagation(); location.reload(); });
 $('#float').addEventListener('click', e => { e.stopPropagation(); const [x, d] = SPOTS[set] || SPOTS[2]; place(x * K / d, K / d); });
-$('#scene').addEventListener('click', e => { if (e.target.closest('button,form')) return; if (e.clientY / H < 1 - hz + .035) return; place(...toWorld(e.clientX, Math.min(e.clientY, H * .93))); });
+$('#scene').addEventListener('click', e => { if (e.target.closest('button')) return; if (e.clientY / H < 1 - hz + .035) return; place(...toWorld(e.clientX, Math.min(e.clientY, H * .93))); });
 size(); requestAnimationFrame(frame);
 })();

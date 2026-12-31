@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/alegreya.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=3">
+<link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
 <canvas id="river" aria-hidden="true"></canvas>
@@ -26,16 +26,9 @@
   <div class="words" id="hello">
     <h1>Jaanavi,</h1>
     <p>come sit by the river for a minute.</p>
+    <p class="stay">Stay till the end.</p>
   </div>
   <p class="words hope" id="hope" aria-live="polite"></p>
-
-  <form class="wish" id="wish" hidden>
-    <h2>Now one for yourself</h2>
-    <label for="w">Write a quiet wish and let the river carry it.</label>
-    <input id="w" type="text" maxlength="80" autocomplete="off" placeholder="In 2027, I wish…">
-    <button class="btn" type="submit">Set it sailing</button>
-    <p>Only you can see it. Nothing is saved or sent.</p>
-  </form>
 
   <article class="letter" id="letter" tabindex="-1" hidden>
     <h2>Happy New Year, Jaanavi.</h2>
@@ -50,6 +43,10 @@
     <p>We won’t be together to say Happy New Year, but when the clock strikes midnight, you will be the only person on my mind.</p>
     <p>I will be thinking of you, wishing we could be in each other’s arms as the new year begins.</p>
   </article>
+  <div class="fin" id="fin">
+    <p>The end</p>
+    <button class="btn" id="again" type="button">Start over</button>
+  </div>
 
   <div class="foot" id="foot">
     <button class="btn" id="float" type="button">Float a diya</button>
@@ -61,6 +58,6 @@
   <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="off" d="m16 9.500 5 5m0-5-5 5"/></svg>
 </button>
 <noscript><style>.letter{display:block!important}.letter>*{opacity:1!important}.foot,#hello{display:none}</style></noscript>
-<script src="main.js?v=3"></script>
+<script src="main.js?v=4"></script>
 </body>
 </html>
