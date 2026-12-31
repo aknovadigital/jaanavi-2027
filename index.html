@@ -3,108 +3,49 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Happy New Year 2027, Jaanavi</title>
-<meta name="description" content="A little surprise for Jaanavi, from Jadiyu. Tap to open.">
+<title>For Jaanavi, 2027</title>
+<meta name="description" content="Come sit by the river for a minute. From Jaadiyu.">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#140b45">
+<meta name="theme-color" content="#06121f">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Happy New Year 2027, Jaanavi">
-<meta property="og:description" content="A little surprise for you, from Jadiyu. Tap to open.">
+<meta property="og:title" content="For Jaanavi, 2027">
+<meta property="og:description" content="Come sit by the river for a minute. From Jaadiyu.">
 <meta property="og:image" content="https://aknovadigital.github.io/jaanavi-2027/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preload" href="fonts/serif-italic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/jakarta.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/alegreya.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<div class="sky" aria-hidden="true"></div>
-<div class="dawn" aria-hidden="true"></div>
-<canvas id="fx" aria-hidden="true"></canvas>
+<canvas id="river" aria-hidden="true"></canvas>
+<canvas id="lights" aria-hidden="true"></canvas>
 
-<button class="sound" id="sound" type="button" aria-pressed="false" aria-label="Music" hidden>
-  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="off" d="m16 9.5 5 5m0-5-5 5"/></svg>
-</button>
+<main id="scene">
+  <div class="words" id="hello">
+    <h1>Jaanavi,</h1>
+    <p>come sit by the river for a minute.</p>
+  </div>
+  <p class="words hope" id="hope" aria-live="polite"></p>
 
-<main>
-  <section class="scene" id="s-hello" tabindex="-1">
-    <p class="from rise">From Jadiyu</p>
-    <h1><span class="rise d1">Happy New Year,</span> <em class="rise d2 name">Jaanavi</em></h1>
-    <p class="sub rise d3">2027 is almost here, and I made you something before it starts.</p>
-    <button class="btn rise d4" data-act="open">Open your surprise</button>
-  </section>
+  <article class="letter" id="letter" tabindex="-1" hidden>
+    <h2>Happy New Year, Jaanavi</h2>
+    <p>This year wasn’t the easiest for us, but I’m grateful for the good parts. I hope 2027 brings you peace, good health and lots of reasons to smile.</p>
+    <p>Wishing you the very best.</p>
+    <p class="sign">Jaadiyu</p>
+  </article>
 
-  <section class="scene" id="s-note" tabindex="-1" hidden>
-    <div class="note">
-      <h2 class="words">A note for you</h2>
-      <p class="words">Jaanavi, thank you. For everything.</p>
-      <p class="words">For the big things, and for all the small ones you probably thought nobody noticed. I noticed.</p>
-      <p class="words">2026 was better with you in it.</p>
-      <p class="sign words"><em>Jadiyu</em></p>
-    </div>
-    <button class="btn after" data-act="rockets">Light the rockets</button>
-  </section>
-
-  <section class="scene" id="s-rockets" tabindex="-1" hidden>
-    <h2 class="rise">Three wishes, <em>three rockets</em></h2>
-    <p class="wish" id="wish" aria-live="polite"><span class="hint">Tap a rocket</span></p>
-    <div class="rockets rise d2" id="rockets"></div>
-    <button class="btn after" data-act="popper">There’s more</button>
-  </section>
-
-  <section class="scene" id="s-popper" tabindex="-1" hidden>
-    <h2 class="rise">May you, <em>in 2027</em></h2>
-    <div class="cards" id="cards" aria-live="polite"></div>
-    <button class="popper rise d2" id="popper" aria-label="Pull the party popper">
-      <svg viewBox="0 0 90 170" width="90" height="170" aria-hidden="true">
-        <defs><linearGradient id="pg" x1="0" x2="1"><stop offset="0" stop-color="#b8741c"/><stop offset=".35" stop-color="#ffdf8a"/><stop offset="1" stop-color="#c9862a"/></linearGradient>
-        <clipPath id="pc"><path d="M20 22h50l-6 108H26z"/></clipPath></defs>
-        <path d="M45 128v26" stroke="#ffdf8a" stroke-width="3"/><circle cx="45" cy="159" r="7" fill="none" stroke="#ffdf8a" stroke-width="4"/>
-        <g clip-path="url(#pc)"><rect width="90" height="140" fill="url(#pg)"/><g stroke="#5a2bc4" stroke-width="13"><path d="M0 58 90 18M0 94 90 54M0 130 90 90M0 166 90 126"/></g></g>
-        <ellipse cx="45" cy="22" rx="27" ry="8" fill="#ffe9ae"/><ellipse cx="45" cy="22" rx="19" ry="4.6" fill="#3a1a8c"/>
-      </svg>
-      <span class="hint">Tap to pop</span>
-    </button>
-    <button class="btn after" data-act="toast">One more thing</button>
-  </section>
-
-  <section class="scene" id="s-toast" tabindex="-1" hidden>
-    <button class="glasses rise" id="glasses" aria-label="Clink the glasses">
-      <svg viewBox="0 0 260 260" aria-hidden="true">
-        <defs><linearGradient id="fizz" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff0b8"/><stop offset="1" stop-color="#f2b13c"/></linearGradient>
-        <g id="flute"><path d="M-23 58C-22 104-15 128 0 134 15 128 22 104 23 58Z" fill="url(#fizz)"/><path d="M-25 14C-27 90-19 128 0 134 19 128 27 90 25 14Z" fill="#cdbdff" fill-opacity=".16" stroke="#e9e1ff" stroke-width="2.5"/><path d="M-15 30c-1 34 1 56 6 74" stroke="#fff" stroke-opacity=".7" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M0 134v78M-24 215q24-9 48 0" stroke="#e9e1ff" stroke-width="3.5" fill="none" stroke-linecap="round"/></g></defs>
-        <g transform="translate(84 22)"><g class="gl l"><use href="#flute"/><g class="bub" fill="#fff"><circle cx="-6" cy="118" r="2"/><circle cx="4" cy="110" r="2.4"/><circle cx="9" cy="98" r="1.8"/></g></g></g>
-        <g transform="translate(176 22)"><g class="gl r"><use href="#flute"/><g class="bub" fill="#fff"><circle cx="6" cy="118" r="2"/><circle cx="-5" cy="108" r="2.4"/><circle cx="-9" cy="96" r="1.8"/></g></g></g>
-      </svg>
-      <span class="hint">Tap to clink</span>
-    </button>
-    <h2 class="rise d1">Here’s to you, <em>Jaanavi</em></h2>
-    <p class="sub rise d2">May this year be as good to you as you have been to me.</p>
-    <button class="btn after" data-act="lantern">Now it’s your turn</button>
-  </section>
-
-  <section class="scene" id="s-lantern" tabindex="-1" hidden>
-    <h2 class="rise">Make a wish, <em>any wish</em></h2>
-    <p class="sub rise d1">Write it on the lantern and let it go. It stays on this screen only: nothing is saved or sent.</p>
-    <form class="lantern rise d2" id="lantern">
-      <label class="sr" for="w">Your wish for 2027</label>
-      <textarea id="w" rows="3" maxlength="70" placeholder="In 2027 I want…" autocomplete="off"></textarea>
-      <span class="flame" aria-hidden="true"></span>
-    </form>
-    <button class="btn rise d3" form="lantern" type="submit">Let it go</button>
-  </section>
-
-  <section class="scene" id="s-end" tabindex="-1" hidden>
-    <div class="gap2027" aria-hidden="true"></div>
-    <h2 class="big"><span class="words">I hope you get everything you want.</span> <em class="words">And that you stay happy.</em></h2>
-    <p class="sub words">Happy New Year, Jaanavi. Thank you for everything.</p>
-    <p class="sign words"><em>Jadiyu</em></p>
-    <button class="btn quiet after" data-act="again">Watch it again</button>
-  </section>
+  <div class="foot" id="foot">
+    <button class="btn" id="float" type="button">Float a diya</button>
+    <p id="tip">or touch the water</p>
+  </div>
 </main>
-<noscript><p style="position:fixed;inset:auto 24px 24px;color:#fff">Happy New Year 2027, Jaanavi. Thank you for everything. I hope you get everything you want and stay happy. From Jadiyu</p></noscript>
+
+<button class="sound" id="sound" type="button" aria-pressed="false" aria-label="Sound" hidden>
+  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="off" d="m16 9.500 5 5m0-5-5 5"/></svg>
+</button>
+<noscript><style>.letter{display:block!important}.letter>*{opacity:1!important}.foot,#hello{display:none}</style></noscript>
 <script src="main.js"></script>
 </body>
 </html>

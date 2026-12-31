@@ -1,10 +1,9 @@
-# Happy New Year 2027, Jaanavi
+# For Jaanavi, 2027
 
-An animated New Year card, from Jadiyu. Plain HTML, CSS and JavaScript with no build step.
+A quiet animated New Year page from Jaadiyu. Float three diyas on a river at night, the stars join up into 2027, the sun rises and the letter appears. After that the river stays open for more diyas.
 
-- `index.html`: all the words, except the rocket wishes and popper cards
-- `main.js`: `WISHES` and `CARDS` hold those lines; animation and music are here too
-- `styles.css`: colours and layout
+- `index.html`: the letter and opening line
+- `main.js`: `HOPES` holds the three diya lines; river, diyas, stars and sound are drawn here with no libraries
+- `styles.css`: type and layout
 
-Preview: `npx serve .` Hosted on GitHub Pages: https://aknovadigital.github.io/jaanavi-2027/
-The wish typed on the lantern is never saved or sent.
+No build step. Preview with `npx serve .`
